@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DeskClock — Smart desk clock dashboard for alarm control, weather forecast, and sensor monitoring.">
+  <title>DeskClock — Smart Clock Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ═══ HEADER ═══ -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo-icon">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="20" cy="20" r="18" stroke="url(#g1)" stroke-width="2" fill="none"/>
+          <line x1="20" y1="10" x2="20" y2="20" stroke="url(#g1)" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="20" y1="20" x2="28" y2="24" stroke="url(#g1)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="20" cy="20" r="2" fill="url(#g1)"/>
+          <defs><linearGradient id="g1" x1="0" y1="0" x2="40" y2="40"><stop stop-color="#00d4ff"/><stop offset="1" stop-color="#7c5cfc"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div>
+        <h1>DeskClock</h1>
+        <p class="subtitle">Smart Clock Dashboard</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="status-badge" id="statusBadge">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Connecting...</span>
+      </span>
+      <input type="text" id="espIpInput" class="ip-input" placeholder="ESP IP (e.g. 192.168.1.100)">
+      <button class="btn btn-sm" id="connectBtn" onclick="connectESP()">Connect</button>
+    </div>
+  </header>
+
+  <!-- ═══ CLOCK SECTION ═══ -->
+  <section class="clock-section" id="clockSection">
+    <div class="clock-display">
+      <span class="clock-time" id="clockTime">--:--</span>
+      <span class="clock-seconds" id="clockSec">--</span>
+    </div>
+    <div class="clock-date" id="clockDate">Waiting for connection...</div>
+    <div class="clock-weather-strip" id="weatherStrip">
+      <span class="weather-mini-icon" id="weatherMiniIcon">☁</span>
+      <span id="weatherMiniTemp">--°C</span>
+      <span class="weather-separator">|</span>
+      <span id="weatherMiniDesc">---</span>
+    </div>
+  </section>
+
+  <!-- ═══ SENSOR CARDS ═══ -->
+  <div class="cards-grid">
+    <div class="card card-temp" id="cardTemp">
+      <div class="card-icon-bg">🌡</div>
+      <div class="card-label">Room Temp</div>
+      <div class="card-value"><span id="tempValue">--</span><span class="card-unit">°C</span></div>
+      <div class="card-sub">DHT22 sensor</div>
+      <div class="card-glow temp-glow"></div>
+    </div>
+
+    <div class="card card-hum" id="cardHum">
+      <div class="card-icon-bg">💧</div>
+      <div class="card-label">Room Humidity</div>
+      <div class="card-value"><span id="humValue">--</span><span class="card-unit">%</span></div>
+      <div class="card-sub">DHT22 sensor</div>
+      <div class="card-glow hum-glow"></div>
+    </div>
+
+    <div class="card card-weather" id="cardWeather">
+      <div class="card-icon-bg">⛅</div>
+      <div class="card-label">Outside Weather</div>
+      <div class="card-value"><span id="weatherTempValue">--</span><span class="card-unit">°C</span></div>
+      <div class="card-sub" id="weatherDescSub">---</div>
+      <div class="card-glow weather-glow"></div>
+    </div>
+
+    <div class="card card-feels" id="cardFeels">
+      <div class="card-icon-bg">🌬</div>
+      <div class="card-label">Feels Like</div>
+      <div class="card-value"><span id="feelsValue">--</span><span class="card-unit">°C</span></div>
+      <div class="card-sub" id="cityNameSub">---</div>
+      <div class="card-glow feels-glow"></div>
+    </div>
+  </div>
+
+  <!-- ═══ ALARM SECTION ═══ -->
+  <div class="section-header">
+    <h2 class="section-title">⏰ Alarm Control</h2>
+  </div>
+  <div class="alarm-panel">
+    <div class="alarm-time-display">
+      <input type="time" id="alarmTimeInput" value="07:00" class="alarm-time-input">
+      <div class="alarm-toggle-wrapper">
+        <div class="toggle-switch" id="alarmToggle" onclick="toggleAlarmUI()">
+          <div class="toggle-thumb"></div>
+        </div>
+        <span class="toggle-label" id="alarmStatusLabel">OFF</span>
+      </div>
+    </div>
+    <div class="alarm-actions">
+      <button class="btn" id="saveAlarmBtn" onclick="saveAlarm()">Save Alarm</button>
+      <span class="alarm-countdown" id="alarmCountdown"></span>
+    </div>
+  </div>
+
+  <!-- ═══ FORECAST SECTION ═══ -->
+  <div class="section-header">
+    <h2 class="section-title">📊 Weather Forecast</h2>
+  </div>
+  <div class="forecast-grid">
+    <div class="forecast-card" id="fc1">
+      <div class="forecast-day-label">Tomorrow</div>
+      <div class="forecast-icon" id="fc1Icon">☁</div>
+      <div class="forecast-desc" id="fc1Desc">---</div>
+      <div class="forecast-temps">
+        <span class="temp-hi" id="fc1Hi">--°</span>
+        <span class="temp-sep">/</span>
+        <span class="temp-lo" id="fc1Lo">--°</span>
+      </div>
+    </div>
+    <div class="forecast-card" id="fc2">
+      <div class="forecast-day-label">Day 2</div>
+      <div class="forecast-icon" id="fc2Icon">☁</div>
+      <div class="forecast-desc" id="fc2Desc">---</div>
+      <div class="forecast-temps">
+        <span class="temp-hi" id="fc2Hi">--°</span>
+        <span class="temp-sep">/</span>
+        <span class="temp-lo" id="fc2Lo">--°</span>
+      </div>
+    </div>
+    <div class="forecast-card" id="fc3">
+      <div class="forecast-day-label">Day 3</div>
+      <div class="forecast-icon" id="fc3Icon">☁</div>
+      <div class="forecast-desc" id="fc3Desc">---</div>
+      <div class="forecast-temps">
+        <span class="temp-hi" id="fc3Hi">--°</span>
+        <span class="temp-sep">/</span>
+        <span class="temp-lo" id="fc3Lo">--°</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SETTINGS SECTION ═══ -->
+  <div class="section-header">
+    <h2 class="section-title">⚙ Settings</h2>
+  </div>
+  <div class="settings-panel">
+    <div class="setting-row">
+      <label class="setting-label">City</label>
+      <input type="text" id="settingCity" class="setting-input" placeholder="e.g. Chandigarh">
+    </div>
+    <div class="setting-row">
+      <label class="setting-label">API Key</label>
+      <input type="text" id="settingApiKey" class="setting-input" placeholder="OpenWeatherMap API key">
+    </div>
+    <div class="setting-row">
+      <label class="setting-label">UTC Offset</label>
+      <div class="setting-inline">
+        <input type="number" id="settingTz" class="setting-input setting-input-sm" placeholder="330">
+        <span class="setting-hint">minutes (IST = 330, UTC = 0)</span>
+      </div>
+    </div>
+    <div class="setting-row">
+      <label class="setting-label"></label>
+      <button class="btn" onclick="saveSettings()">Save Settings</button>
+    </div>
+  </div>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer">
+    <p>DeskClock — ESP8266 Smart Clock by <strong>Amandeep</strong></p>
+    <p class="footer-sub">Access at <code>http://deskclock.local</code> or via IP address</p>
+  </footer>
+
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast">Saved!</div>
+
+<script src="script.js"></script>
+</body>
+</html>
